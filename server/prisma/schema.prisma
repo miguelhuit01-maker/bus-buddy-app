@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL") // e.g. file:./dev.db
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String?
+  password  String
+  role      String    @default("USER")
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+}
+
+model Route {
+  id        Int       @id @default(autoincrement())
+  origin    String
+  destination String
+  duration  String?
+  price     Float
+  schedule  String?
+  bookings  Booking[]
+  buses     BusRoute[]
+}
+
+model Bus {
+  id       Int       @id @default(autoincrement())
+  number   String
+  name     String
+  capacity Int       @default(50)
+  bookings Booking[]
+  routes   BusRoute[]
+}
+
+model BusRoute {
+  id      Int   @id @default(autoincrement())
+  bus     Bus   @relation(fields: [busId], references: [id])
+  busId   Int
+  route   Route @relation(fields: [routeId], references: [id])
+  routeId Int
+
+  @@unique([busId, routeId])
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    Int?
+  route     Route    @relation(fields: [routeId], references: [id])
+  routeId   Int
+  bus       Bus?     @relation(fields: [busId], references: [id])
+  busId     Int?
+  seats     Int
+  schedule  String?
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  tickets   Ticket[]
+}
+
+model Ticket {
+  id        Int      @id @default(autoincrement())
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  bookingId Int
+  seatNo    String
+  status    String
+  issuedAt  DateTime?
+}
+
+model Setting {
+  id    Int    @id @default(autoincrement())
+  key   String @unique
+  value String
+}

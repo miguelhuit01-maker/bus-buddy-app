@@ -1,0 +1,6 @@
+-- CreateTable
+CREATE TABLE "Bus" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "number" TEXT NOT NULL,
+    "name" TEXT NOT NULL
+);
