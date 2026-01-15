@@ -83,7 +83,7 @@ If you want, I can open a PR and add CI/branch protection to enforce code review
 
 ### 🌐 **GitHub Repository Link**
 Share this link with your friends to visit the repository:
-**https://github.com/jcapistrano-creator/busgo**
+**https://github.com/miguelhuit01-maker/bus-buddy-app**
 
 ### 🚀 **For a Live Demo**
 To see the application running, your friends will need to:
@@ -131,7 +131,7 @@ For a live, publicly accessible version, consider deploying to:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/jcapistrano-creator/busgo.git
+   git clone https://github.com/miguelhuit01-maker/bus-buddy-app.git
    cd bus-buddy
    ```
 
