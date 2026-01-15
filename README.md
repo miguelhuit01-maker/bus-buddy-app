@@ -33,9 +33,9 @@ A modern, full-stack bus booking application built with React, TypeScript, and P
 
 Your friends can find your Bus Buddy application on GitHub by:
 
-1. **Direct URL**: Visit https://github.com/jcapistrano-creator/busgo
-2. **GitHub Search**: Search for "busgo" or "Bus Buddy" on GitHub
-3. **Username Search**: Look for repositories under the username "jcapistrano-creator"
+1. **Direct URL**: Visit https://github.com/miguelhuit01-maker/bus-buddy-app
+2. **GitHub Search**: Search for "bus-buddy-app" or "Bus Buddy" on GitHub
+3. **Username Search**: Look for repositories under the username "miguelhuit01-maker"
 
 ### 📥 **Cloning the Repository**
 
@@ -61,7 +61,7 @@ cd ..
 
 ### 🌐 **GitHub Repository Link**
 Share this link with your friends to visit the repository:
-**https://github.com/jcapistrano-creator/busgo**
+**https://github.com/miguelhuit01-maker/bus-buddy-app**
 
 ### 🚀 **For a Live Demo**
 To see the application running, your friends will need to:
