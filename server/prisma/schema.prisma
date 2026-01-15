@@ -33,6 +33,7 @@ model Bus {
   number   String
   name     String
   capacity Int       @default(50)
+  schedule String?
   bookings Booking[]
   routes   BusRoute[]
 }
@@ -43,6 +44,7 @@ model BusRoute {
   busId   Int
   route   Route @relation(fields: [routeId], references: [id])
   routeId Int
+  days    String? // e.g. "Mon-Fri"
 
   @@unique([busId, routeId])
 }

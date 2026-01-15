@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { hasBackend, apiBase } from '@/config';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -26,6 +27,7 @@ const Book = () => {
   const navigate = useNavigate();
   const { user, token } = useAuth();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [routes, setRoutes] = useState<any[]>([]);
   const [routeId, setRouteId] = useState<number | null>(null);
   const [seats, setSeats] = useState<number>(1);
@@ -101,10 +103,11 @@ const Book = () => {
       } else {
         const booking = await res.json();
 
-        // Generate seat numbers
+        // Generate seat numbers (4 seats per row to match seat map)
+        const seatsPerRow = 4;
         const seatNumbers = Array.from({ length: seats }, (_, i) => {
-          const row = String.fromCharCode(65 + Math.floor(i / 6)); // A, B, C, etc.
-          const seatNumber = (i % 6) + 1;
+          const row = String.fromCharCode(77 + Math.floor(i / seatsPerRow)); // M, N, O, etc.
+          const seatNumber = (i % seatsPerRow) + 1;
           return `${row}${seatNumber}`;
         });
 
@@ -151,6 +154,9 @@ const Book = () => {
         });
 
         setShowConfirmation(true);
+        // Refresh bus availability across the app
+        queryClient.invalidateQueries({ queryKey: ['buses'] });
+        await queryClient.refetchQueries({ queryKey: ['buses'], exact: false });
       }
     } catch (e: any) {
       setMsg(e.message || 'Booking failed');

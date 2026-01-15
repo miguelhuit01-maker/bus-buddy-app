@@ -4,10 +4,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import BackendNotice from '@/components/BackendNotice';
 
 const SignUp = () => {
+    const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
   const { register } = useAuth();
   const [email, setEmail] = useState('');
@@ -38,7 +40,33 @@ const SignUp = () => {
             <BackendNotice />
             <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" />
             <Input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" />
-            <Input value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" type="password" />
+            <div style={{ position: 'relative' }}>
+              <Input
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                type={showPassword ? 'text' : 'password'}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                style={{
+                  position: 'absolute',
+                  right: '0.75rem',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  color: '#888'
+                }}
+                tabIndex={-1}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+              </button>
+            </div>
             {error && <div className="text-destructive text-sm">{error}</div>}
             <div className="flex gap-3">
               <Button onClick={() => navigate(-1)}>Go Back</Button>

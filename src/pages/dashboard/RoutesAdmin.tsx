@@ -7,7 +7,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiBase } from '@/config';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
-import useFormValidation from '@/hooks/useFormValidation';
 import { Input } from '@/components/ui/input';
 
 type RouteItem = {
@@ -113,21 +112,13 @@ const RoutesAdmin = () => {
   const updating = (updateRoute as any)?.isLoading ?? false;
   const deleting = (deleteRoute as any)?.isLoading ?? false;
 
-  // Form validation (extracted to reusable hook)
-  import('./../../hooks/useFormValidation');
-
-
-  const { errors, validate, clearField, reset } = useFormValidation<Partial<RouteItem>>();
-
   const openCreate = () => {
-    reset();
     setEditing(null);
     setForm({ origin: '', destination: '', duration: '', price: undefined, schedule: '' });
     setOpen(true);
   };
 
   const openEdit = (r: RouteItem) => {
-    reset();
     setEditing(r);
     setForm({ origin: r.origin, destination: r.destination, duration: r.duration ?? '', price: r.price ?? undefined, schedule: r.schedule ?? '' });
     setOpen(true);
@@ -136,23 +127,19 @@ const RoutesAdmin = () => {
   const submit = async (e?: React.FormEvent) => {
     e?.preventDefault();
 
-    const { valid, errors: vErrors } = validate(
-      {
-        origin: (v) => (!v || !String(v).trim() ? 'Origin is required' : undefined),
-        destination: (v) => (!v || !String(v).trim() ? 'Destination is required' : undefined),
-        price: (v) => {
-          if (v === undefined || v === null) return undefined;
-          const n = Number(v);
-          if (Number.isNaN(n) || n < 0) return 'Price must be a non-negative number';
-          return undefined;
-        },
+    // Basic validation
+    if (!form.origin || !form.origin.trim()) {
+      toast({ title: 'Validation Error', description: 'Origin is required' });
+      return;
+    }
 
-      },
-      form as Partial<RouteItem>,
-    );
+    if (!form.destination || !form.destination.trim()) {
+      toast({ title: 'Validation Error', description: 'Destination is required' });
+      return;
+    }
 
-    if (!valid) {
-      toast({ title: 'Invalid input', description: Object.values(vErrors).filter(Boolean).join('; ') });
+    if (form.price !== undefined && form.price !== null && (isNaN(form.price) || form.price < 0)) {
+      toast({ title: 'Validation Error', description: 'Price must be a non-negative number' });
       return;
     }
 
@@ -249,43 +236,29 @@ const RoutesAdmin = () => {
                 <Input
                   placeholder="Origin"
                   value={form.origin || ''}
-                  onChange={(e) => {
-                    setForm({ ...form, origin: e.target.value });
-                    clearField('origin');
-                  }}
+                  onChange={(e) => setForm({ ...form, origin: e.target.value })}
                   required
                 />
-                {errors.origin && <p className="text-sm text-destructive mt-1">{errors.origin}</p>}
               </div>
 
               <div>
                 <Input
                   placeholder="Destination"
                   value={form.destination || ''}
-                  onChange={(e) => {
-                    setForm({ ...form, destination: e.target.value });
-                    clearField('destination');
-                  }}
+                  onChange={(e) => setForm({ ...form, destination: e.target.value })}
                   required
                 />
-                {errors.destination && <p className="text-sm text-destructive mt-1">{errors.destination}</p>}
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <Input placeholder="Duration" value={form.duration || ''} onChange={(e) => setForm({ ...form, duration: e.target.value })} />
-              <div>
-                <Input
-                  placeholder="Price"
-                  type="number"
-                  min={0}
-                  value={form.price ?? ''}
-                  onChange={(e) => {
-                    setForm({ ...form, price: e.target.value ? Number(e.target.value) : undefined });
-                    clearField('price');
-                  }}
-                />
-                {errors.price && <p className="text-sm text-destructive mt-1">{errors.price}</p>}
-              </div>
+              <Input
+                placeholder="Price"
+                type="number"
+                min={0}
+                value={form.price ?? ''}
+                onChange={(e) => setForm({ ...form, price: e.target.value ? Number(e.target.value) : undefined })}
+              />
               <Input placeholder="Schedule" value={form.schedule || ''} onChange={(e) => setForm({ ...form, schedule: e.target.value })} />
             </div>
 

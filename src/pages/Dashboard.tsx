@@ -23,12 +23,14 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { apiBase } from '@/config';
 import { useAuth } from '@/contexts/AuthContext';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
 
 const Dashboard = () => {
   const { token } = useAuth();
 
   // Fetch real data from API
-  const { data: buses = [] } = useQuery({
+  const { data: buses = [], isLoading: busesLoading, error: busesError } = useQuery({
     queryKey: ['buses'],
     queryFn: async () => {
       const res = await fetch(`${apiBase}/buses`, {
@@ -37,10 +39,12 @@ const Dashboard = () => {
       if (!res.ok) throw new Error('Failed to fetch buses');
       return res.json();
     },
-    enabled: !!token
+    enabled: !!token,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    refetchOnWindowFocus: false,
   });
 
-  const { data: bookings = [] } = useQuery({
+  const { data: bookings = [], isLoading: bookingsLoading, error: bookingsError } = useQuery({
     queryKey: ['bookings'],
     queryFn: async () => {
       const res = await fetch(`${apiBase}/bookings`, {
@@ -49,10 +53,12 @@ const Dashboard = () => {
       if (!res.ok) throw new Error('Failed to fetch bookings');
       return res.json();
     },
-    enabled: !!token
+    enabled: !!token,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    refetchOnWindowFocus: false,
   });
 
-  const { data: customers = [] } = useQuery({
+  const { data: customers = [], isLoading: customersLoading, error: customersError } = useQuery({
     queryKey: ['customers'],
     queryFn: async () => {
       const res = await fetch(`${apiBase}/customers`, {
@@ -61,8 +67,67 @@ const Dashboard = () => {
       if (!res.ok) throw new Error('Failed to fetch customers');
       return res.json();
     },
-    enabled: !!token
+    enabled: !!token,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+    refetchOnWindowFocus: false,
   });
+
+  // Enhanced skeleton loader for stats
+  const StatSkeleton = ({ index }: { index: number }) => (
+    <div 
+      className="bg-card rounded-2xl border border-border p-6 animate-pulse"
+      style={{ animationDelay: `${index * 100}ms` }}
+    >
+      <div className="flex items-center justify-between mb-4">
+        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-muted/80 to-muted/60 animate-pulse" />
+        <div className="h-3 bg-gradient-to-r from-muted/80 to-muted/60 rounded w-16 animate-pulse" />
+      </div>
+      <div className="space-y-2">
+        <div className="h-8 bg-gradient-to-r from-muted/80 to-muted/60 rounded w-24 animate-pulse" />
+        <div className="h-3 bg-gradient-to-r from-muted/80 to-muted/60 rounded w-20 animate-pulse" />
+      </div>
+    </div>
+  );
+
+  // Enhanced skeleton loader for charts
+  const ChartSkeleton = () => (
+    <div className="bg-card rounded-2xl border border-border p-6 animate-pulse">
+      <div className="h-4 bg-gradient-to-r from-muted/80 to-muted/60 rounded w-32 mb-6 animate-pulse" />
+      <div className="h-64 bg-gradient-to-br from-muted/80 to-muted/60 rounded animate-pulse" />
+    </div>
+  );
+
+  // Enhanced skeleton loader for table
+  const TableSkeleton = () => (
+    <div className="bg-card rounded-2xl border border-border overflow-hidden animate-pulse">
+      <div className="p-6 border-b border-border">
+        <div className="h-4 bg-gradient-to-r from-muted/80 to-muted/60 rounded w-32 animate-pulse" />
+      </div>
+      <div className="p-6 space-y-4">
+        {[...Array(5)].map((_, index) => (
+          <div key={index} className="grid grid-cols-5 gap-4">
+            <div className="h-4 bg-gradient-to-r from-muted/80 to-muted/60 rounded animate-pulse" />
+            <div className="h-4 bg-gradient-to-r from-muted/80 to-muted/60 rounded animate-pulse" />
+            <div className="h-4 bg-gradient-to-r from-muted/80 to-muted/60 rounded animate-pulse" />
+            <div className="h-4 bg-gradient-to-r from-muted/80 to-muted/60 rounded animate-pulse" />
+            <div className="h-6 bg-gradient-to-r from-muted/80 to-muted/60 rounded w-16 animate-pulse" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  // Error state component
+  const ErrorState = ({ message }: { message: string }) => (
+    <div className="text-center py-12 bg-card rounded-xl border border-border">
+      <div className="text-6xl mb-4">📊</div>
+      <h3 className="text-lg font-semibold text-foreground mb-2">Unable to Load Data</h3>
+      <p className="text-muted-foreground mb-6">{message}</p>
+      <Button onClick={() => window.location.reload()} variant="outline">
+        Try Again
+      </Button>
+    </div>
+  );
 
   // Calculate real statistics (exclude cancelled bookings from revenue)
   const totalRevenue = bookings?.reduce((sum: number, booking: any) => {

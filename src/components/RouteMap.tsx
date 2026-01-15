@@ -243,7 +243,7 @@ export function RouteMap({ origin, destination, onDistanceCalculated }: RouteMap
             key={`inline-map-${origin}-${destination}`}
             center={center}
             zoom={10}
-            style={{ height: '100%', width: '100%'}}
+            style={{ height: '100%', width: '100%', zIndex: 0 }}
             scrollWheelZoom={false}
           >
             <MapContent
@@ -284,7 +284,7 @@ export function RouteMap({ origin, destination, onDistanceCalculated }: RouteMap
 
       {/* Full Screen Modal */}
       {isFullScreen && originCoords && destCoords && (
-        <div className="fixed inset-0 bg-background z-[9999] flex flex-col">
+        <div className="fixed inset-0 bg-background z-[40] flex flex-col">
           <div className="p-4 bg-card border-b border-border flex items-center justify-between">
             <h3 className="text-lg font-semibold">
               Full Map View: {origin} to {destination}

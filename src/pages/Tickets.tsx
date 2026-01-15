@@ -173,8 +173,9 @@ const TicketsPage = () => {
     const seats = booking.tickets && booking.tickets.length > 0 
       ? booking.tickets.map(ticket => ticket.seatNo)
       : Array.from({ length: booking.seats }, (_, i) => {
-          const row = String.fromCharCode(77 + Math.floor(i / 6)); // M, N, O, etc.
-          const seatNumber = (i % 6) + 1;
+          const seatsPerRow = 4; // Matches SeatSelectionDialog layout (2 left + 2 right)
+          const row = String.fromCharCode(77 + Math.floor(i / seatsPerRow)); // M, N, O, etc.
+          const seatNumber = (i % seatsPerRow) + 1;
           return `${row}${seatNumber}`;
         });
 

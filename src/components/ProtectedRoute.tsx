@@ -11,9 +11,15 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; requiredRole?: strin
     return <Navigate to="/signin" state={{ from: location }} replace />;
   }
 
-  if (requiredRole && user.role !== requiredRole) {
-    // If user is authenticated but doesn't have the required role, show forbidden
-    return <Navigate to="/403" replace />;
+  if (requiredRole) {
+    // For user dashboard, only allow USER role
+    if (requiredRole === 'USER' && user.role === 'ADMIN') {
+      return <Navigate to="/dashboard" replace />;
+    }
+    if (user.role !== requiredRole) {
+      // If user is authenticated but doesn't have the required role, show forbidden
+      return <Navigate to="/403" replace />;
+    }
   }
 
   return <>{children}</>;

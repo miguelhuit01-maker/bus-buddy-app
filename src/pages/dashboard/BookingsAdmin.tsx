@@ -7,6 +7,7 @@ import { apiBase } from '@/config';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { Badge } from '@/components/ui/badge';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -53,19 +54,20 @@ const BookingsAdmin = () => {
     return res.json();
   };
 
-  const { data: bookings = [], isLoading } = useQuery<Booking[]>({
+  const { data: bookings = [], isLoading, isError, error } = useQuery<Booking[]>({
     queryKey: ['bookings'],
     queryFn: fetchBookings,
     retry: (failureCount, error: any) => error?.message !== 'Unauthorized',
   });
 
-  // Handle unauthorized errors - only show once and don't navigate immediately
+  // Handle unauthorized errors
   React.useEffect(() => {
-    if (bookings.length === 0 && !isLoading && token) {
-      toast({ title: 'Unauthorized', description: 'Please sign in as an admin' });
-      // Don't navigate immediately to avoid infinite loop
+    if (isError && error) {
+      if ((error as Error).message === 'Unauthorized') {
+        toast({ title: 'Unauthorized', description: 'Please sign in as an admin' });
+      }
     }
-  }, [bookings.length, isLoading, token, toast]);
+  }, [isError, error, toast]);
 
   // Update occupied seats when bookings change - route-specific
   React.useEffect(() => {
@@ -167,7 +169,15 @@ const BookingsAdmin = () => {
     <DashboardLayout>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-foreground">Bookings</h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-2xl font-bold text-foreground">Bookings</h2>
+            {/* Badge for pending bookings */}
+            <Badge className="bg-primary/10 text-primary">{bookings.filter((b:any) => b.status === 'pending').length}</Badge>
+            {/* Small recent indicator if any bookings in last 5 minutes */}
+            {bookings.some((b:any) => Date.now() - new Date(b.createdAt).getTime() < 5 * 60 * 1000) && (
+              <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" title="New booking" />
+            )}
+          </div>
           <p className="text-muted-foreground">Manage bookings and change statuses.</p>
         </div>
       </div>
@@ -175,6 +185,8 @@ const BookingsAdmin = () => {
       <div className="bg-card rounded-md p-4">
         {isLoading ? (
           <div className="text-center text-muted-foreground">Loading...</div>
+        ) : bookings.length === 0 ? (
+          <div className="text-center text-muted-foreground py-8">No bookings found.</div>
         ) : (
           <Table>
             <TableHeader>
@@ -193,24 +205,35 @@ const BookingsAdmin = () => {
                   <TableCell>{b.user?.email ?? 'Guest'}</TableCell>
                   <TableCell>{b.route?.origin} → {b.route?.destination}</TableCell>
                   <TableCell>{b.seats}</TableCell>
-                  <TableCell>{b.status}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <span>{b.status}</span>
+                      {Date.now() - new Date(b.createdAt).getTime() < 5 * 60 * 1000 && (
+                        <Badge variant="destructive" className="px-2">New</Badge>
+                      )}
+                    </div>
+                  </TableCell>
                   <TableCell>{new Date(b.createdAt).toLocaleString()}</TableCell>
-            <TableCell>
-              <div className="flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => {
-                    setBookingToConfirm(b.id);
-                    setConfirmDialogOpen(true);
-                  }}>Confirm</Button>
-                <Button size="sm" variant="secondary" onClick={() => {
-                    setBookingToCancel(b.id);
-                    setCancelDialogOpen(true);
-                  }}>Cancel</Button>
-                <Button size="sm" variant="destructive" onClick={() => {
-                    setBookingToDelete(b.id);
-                    setDeleteDialogOpen(true);
-                  }}>Delete</Button>
-              </div>
-            </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      {(b.status === 'pending' || b.status === 'new') && (
+                        <Button size="sm" variant="outline" onClick={() => {
+                          setBookingToConfirm(b.id);
+                          setConfirmDialogOpen(true);
+                        }}>Confirm</Button>
+                      )}
+                      <Button size="sm" variant="secondary" onClick={() => {
+                        setBookingToCancel(b.id);
+                        setCancelDialogOpen(true);
+                      }} disabled={b.status === 'cancelled' || b.status === 'confirmed'}>
+                        Cancel
+                      </Button>
+                      <Button size="sm" variant="destructive" onClick={() => {
+                        setBookingToDelete(b.id);
+                        setDeleteDialogOpen(true);
+                      }}>Delete</Button>
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

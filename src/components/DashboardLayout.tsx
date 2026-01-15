@@ -23,11 +23,15 @@ const menuItems = [
 ];
 
 import { Outlet } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const DashboardLayout = ({ children }: { children?: React.ReactNode }) => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -85,7 +89,10 @@ const DashboardLayout = ({ children }: { children?: React.ReactNode }) => {
 
         {/* Logout */}
         <div className="p-4 border-t border-sidebar-border">
-          <button className="flex items-center gap-3 px-3 py-3 rounded-xl text-sidebar-foreground hover:bg-sidebar-accent transition-colors w-full">
+          <button
+            className="flex items-center gap-3 px-3 py-3 rounded-xl text-sidebar-foreground hover:bg-sidebar-accent transition-colors w-full"
+            onClick={() => { logout(); navigate('/'); }}
+          >
             <LogOut className="w-5 h-5 flex-shrink-0" />
             {!collapsed && <span className="font-medium">Logout</span>}
           </button>

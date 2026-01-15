@@ -12,19 +12,25 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   const navLinks = [
-    { name: 'Home', path: '/' },
+    // Only show Home if not logged in
+    ...(!user ? [{ name: 'Home', path: '/' }] : []),
+    // Dashboard link for users and admins (first)
+    ...(user && user.role === 'ADMIN'
+      ? [{ name: 'Dashboard', path: '/dashboard' }]
+      : user
+        ? [{ name: 'Dashboard', path: '/user-dashboard' }]
+        : []),
     { name: 'Routes', path: '/routes' },
-    { name: 'My Tickets', path: '/tickets' },
-    // Dashboard link is only for admins
-    ...(user?.role === 'ADMIN' ? [{ name: 'Dashboard', path: '/dashboard' }] : []),
+    // Only show My Tickets if logged in
+    ...(user ? [{ name: 'My Tickets', path: '/tickets' }] : []),
   ];
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-card/80 backdrop-blur-xl border-b border-border">
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between h-16 md:h-20">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
+          {/* Logo (not clickable) */}
+          <div className="flex items-center gap-3 group cursor-default select-none">
             <div className="w-10 h-10 rounded-xl border-2 border-primary/30 bg-card flex items-center justify-center group-hover:border-primary transition-colors">
               <Bus className="w-5 h-5 text-primary" />
             </div>
@@ -32,7 +38,7 @@ const Navbar = () => {
               <span className="text-xl font-bold text-foreground">BusGo</span>
               <span className="text-sm font-medium text-foreground">Catanduanes</span>
             </div>
-          </Link>
+          </div>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-1">
@@ -56,7 +62,7 @@ const Navbar = () => {
           <div className="hidden md:flex items-center gap-3">
             {user ? (
               <>
-                <Button variant="ghost" size="sm" onClick={() => navigate('/dashboard')}>{user.name || user.email}</Button>
+                <span className="px-3 py-2 text-base font-medium text-foreground cursor-default select-none">{user.name || user.email}</span>
                 <Button size="sm" onClick={() => { logout(); navigate('/'); }}>Logout</Button>
               </>
             ) : (

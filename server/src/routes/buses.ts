@@ -54,7 +54,7 @@ router.get('/', async (_req, res) => {
       capacity,
       availableSeats,
       totalBookedSeats,
-      routes: assigned.map((a: any) => a.route)
+      routes: assigned.map((a: any) => ({ ...a.route, days: a.days }))
     };
   }));
   
@@ -100,7 +100,7 @@ router.post('/', requireAdmin, async (req, res) => {
 
     // Return bus with assigned routes
     const assigned = await (prisma as any).busRoute.findMany({ where: { busId: bus.id }, include: { route: true } });
-    res.json({ id: bus.id, number: bus.number, name: bus.name, routes: assigned.map((a: any) => a.route) });
+    res.json({ id: bus.id, number: bus.number, name: bus.name, routes: assigned.map((a: any) => ({ ...a.route, days: a.days })) });
   } catch (err) {
     console.error('Error creating bus', err);
     res.status(500).json({ error: 'Could not create bus' });
@@ -110,7 +110,7 @@ router.post('/', requireAdmin, async (req, res) => {
 // admin-only: update bus
 router.patch('/:id', requireAdmin, async (req, res) => {
   const id = Number(req.params.id);
-  const { number, name, capacity, routeIds } = req.body;
+  const { number, name, capacity, routeIds, routeAssignments } = req.body;
   try {
     const existing = await prisma.bus.findUnique({ where: { id } });
     if (!existing) return res.status(404).json({ error: 'Bus not found' });
@@ -148,8 +148,12 @@ router.patch('/:id', requireAdmin, async (req, res) => {
       }
     }
 
-    // If explicit routeIds provided, update assignments
-    if (Array.isArray(routeIds)) {
+    // If explicit routeAssignments provided, update assignments with days
+    if (Array.isArray(routeAssignments)) {
+      await (prisma as any).busRoute.deleteMany({ where: { busId: id } });
+      const data = routeAssignments.map((ra: { id: number; days: string }) => ({ busId: id, routeId: ra.id, days: ra.days }));
+      if (data.length) await (prisma as any).busRoute.createMany({ data });
+    } else if (Array.isArray(routeIds)) {
       await (prisma as any).busRoute.deleteMany({ where: { busId: id } });
       const data = routeIds.map((rid: number) => ({ busId: id, routeId: rid }));
       if (data.length) await (prisma as any).busRoute.createMany({ data });
@@ -157,7 +161,7 @@ router.patch('/:id', requireAdmin, async (req, res) => {
 
     // Return updated bus with routes
     const assigned = await (prisma as any).busRoute.findMany({ where: { busId: id }, include: { route: true } });
-    res.json({ ...updated, routes: assigned.map((a: any) => a.route) });
+    res.json({ ...updated, routes: assigned.map((a: any) => ({ ...a.route, days: a.days })) });
   } catch (err) {
     console.error('Error updating bus', err);
     res.status(500).json({ error: 'Could not update bus' });
