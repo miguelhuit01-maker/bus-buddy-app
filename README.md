@@ -1,5 +1,7 @@
 # Bus Buddy - Bus Booking Application
 
+[![CI](https://github.com/miguelhuit01-maker/bus-buddy-app/actions/workflows/ci.yml/badge.svg)](https://github.com/miguelhuit01-maker/bus-buddy-app/actions/workflows/ci.yml)
+
 A modern, full-stack bus booking application built with React, TypeScript, and Prisma.
 
 ## Features
@@ -33,9 +35,9 @@ A modern, full-stack bus booking application built with React, TypeScript, and P
 
 Your friends can find your Bus Buddy application on GitHub by:
 
-1. **Direct URL**: Visit https://github.com/jcapistrano-creator/busgo
-2. **GitHub Search**: Search for "busgo" or "Bus Buddy" on GitHub
-3. **Username Search**: Look for repositories under the username "jcapistrano-creator"
+1. **Direct URL**: Visit https://github.com/miguelhuit01-maker/bus-buddy-app
+2. **GitHub Search**: Search for "bus-buddy-app" or "Bus Buddy" on GitHub
+3. **Username Search**: Look for repositories under the username "miguelhuit01-maker"
 
 ### 📥 **Cloning the Repository**
 
@@ -43,10 +45,10 @@ Once they find the repository, they can clone it using:
 
 ```bash
 # Clone the repository
-git clone https://github.com/jcapistrano-creator/busgo.git
+git clone https://github.com/miguelhuit01-maker/bus-buddy-app.git
 
 # Navigate to the project directory
-cd bus-buddy
+cd bus-buddy-app
 
 # Install dependencies
 npm install
@@ -57,11 +59,31 @@ npm install
 cd ..
 ```
 
+## Recent Changes — Status-based booking controls (Admin) ✅
+
+We added strict status-based controls to prevent invalid booking state transitions and accidental confirmations. These changes include:
+
+- **Frontend (Admin Dashboard)**: The Confirm action is now only shown for bookings with status `new` or `pending`. Bookings with status `confirmed` or `cancelled` will not display a Confirm button; the Cancel action is disabled for `confirmed` bookings.
+- **Backend (API)**: The bookings API now validates state transitions and rejects attempts to confirm bookings that are already `confirmed` or `cancelled`, returning clear 4xx errors. This prevents double confirmations and unauthorized state changes.
+- **Files changed**: `src/pages/dashboard/BookingsAdmin.tsx` (UI & action controls) and `server/src/routes/bookings.ts` (backend validations).
+
+Why this change?
+
+- Ensures data integrity and prevents accidental or malicious state changes.
+- Improves admin UX by hiding invalid actions and surfacing clear errors on the backend.
+
+What to test:
+
+- As an admin, only see **Confirm** for `new`/`pending` bookings and ensure **Cancel** is disabled for `confirmed` bookings.
+- Attempt to call the PATCH endpoint to set `status: 'confirmed'` on an already confirmed booking and verify the server returns a 400 error.
+
+If you want, I can open a PR and add CI/branch protection to enforce code reviews before merging.
+
 ## How to Visit the Live Site
 
 ### 🌐 **GitHub Repository Link**
 Share this link with your friends to visit the repository:
-**https://github.com/jcapistrano-creator/busgo**
+**https://github.com/miguelhuit01-maker/bus-buddy-app**
 
 ### 🚀 **For a Live Demo**
 To see the application running, your friends will need to:
@@ -109,7 +131,7 @@ For a live, publicly accessible version, consider deploying to:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/jcapistrano-creator/busgo.git
+   git clone https://github.com/miguelhuit01-maker/bus-buddy-app.git
    cd bus-buddy
    ```
 
