@@ -1,5 +1,7 @@
 # Bus Buddy - Bus Booking Application
 
+[![CI](https://github.com/miguelhuit01-maker/bus-buddy-app/actions/workflows/ci.yml/badge.svg)](https://github.com/miguelhuit01-maker/bus-buddy-app/actions/workflows/ci.yml)
+
 A modern, full-stack bus booking application built with React, TypeScript, and Prisma.
 
 ## Features
